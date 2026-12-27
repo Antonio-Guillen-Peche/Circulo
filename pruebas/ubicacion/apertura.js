@@ -5,13 +5,18 @@
   let tema;
   try { tema = html.dataset.aperturaPanel ? 'auto' : JSON.parse(localStorage.getItem('prueba-geo-circulo-estudios-1') || '{}').tema; } catch {}
   const sistema = matchMedia('(prefers-color-scheme: dark)');
-  const elegido = String(tema || 'auto').toLowerCase();
+  const elegido = tema === 'dark' ? 'noche' : tema === 'light' ? 'claro' : String(tema || 'auto').toLowerCase();
   function pintar() {
     const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
       ? elegido : sistema.matches ? 'noche' : 'blanco';
     inicio.dataset.aspecto = fondo;
     const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.content = fondo === 'noche' ? '#0e1a2b' : fondo === 'claro' ? '#f7f3ea' : '#ffffff';
+    if (meta) {
+      const colores = html.dataset.aperturaPanel
+        ? { blanco: '#ffffff', claro: '#f7f3ea', noche: '#0e1a2b' }
+        : { blanco: '#dfeafa', claro: '#efe6d9', noche: '#182a42' };
+      meta.content = colores[fondo];
+    }
   }
   pintar();
   sistema.addEventListener('change', pintar);

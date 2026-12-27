@@ -28,7 +28,7 @@ function disponible() {
       document.querySelector('#ajustes, dialog[open], [role=dialog]:not([hidden]), [aria-busy=true]')) return false;
   if (admin) return (!$('inicio').hidden && !$('buscar').value) || !$('recargar').hidden;
   if (location.hash && location.hash !== '#inicio') return false;
-  return $('root').hidden ? !$('entrar').disabled : !!document.querySelector('#root .round');
+  return $('root').hidden ? !$('entrar').disabled : !!document.querySelector('#root main[data-vista="inicio"]');
 }
 
 function aviso(instalar) {

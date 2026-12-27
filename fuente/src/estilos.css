@@ -227,9 +227,14 @@ input[type=date]{min-height:40px;border-radius:10px;border:1px solid var(--line)
 .acc button.gold{background:var(--gold);border-color:var(--gold);color:var(--sobre-oro)}
 .acc button.rojo{color:var(--red)}
 .buscar{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin:6px 0 4px}
-.nuevo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:0 0 9px}
+.nuevo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;margin:0 0 9px}
 .nuevo label{grid-column:1 / -1;font-size:14px;font-weight:750}
-.nuevo input{min-height:46px;width:100%}
+.nuevo :is(input[type=date],.btn){height:52px;min-height:52px;border-radius:14px}
+.nuevo input[type=date]{
+  display:block;width:100%;appearance:none;-webkit-appearance:none;
+  background:var(--card);padding-inline:13px;font-weight:650;
+}
+.nuevo input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 
 /* La cabecera sigue accesible al escribir y el pie deja sitio al teclado. */
 body.escribiendo :is(.pn,.tabs.cristal){transform:translateY(calc(100% + 94px));pointer-events:none;visibility:hidden}

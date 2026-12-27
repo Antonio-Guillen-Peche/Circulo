@@ -2,15 +2,40 @@
 /* Cardo solo para los signos ℣ y ℟, que Manrope no incluye */
 @font-face{font-family:"Signos";src:url(./signos.woff) format("woff");font-weight:400;font-display:block}
 
-:root{--bg:#fff;--card:#f7f5f0;--card2:#efebe2;--line:#e4ded2;--ink:#13243a;--soft:#5d6878;--gold:#9a6b12;--red:#b23a26;--tint:rgba(154,107,18,.11);--sobre-oro:#fff;--fs:18px;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);color-scheme:light}
-html[data-tema=claro]{--bg:#f7f3ea;--card:#fffdf8;--card2:#f1ebdd;--line:#e2d9c6;--ink:#1d2633;--soft:#5e6878;--gold:#9a6b12;--red:#b23a26;--tint:rgba(154,107,18,.12)}
-html[data-tema=noche]{--bg:#0e1a2b;--card:#16263c;--card2:#1c2f49;--line:#2a3d58;--ink:#f4eee2;--soft:#a9b4c4;--gold:#e2b866;--red:#e8806a;--tint:rgba(226,184,102,.14);--sobre-oro:#13243a;color-scheme:dark}
+/* El azul del Círculo se aplica a los controles comunes de Esencial. */
+:root{
+  --cielo:#dfeafa;--bg:#fff;--paper:var(--bg);--card:#fff;--card2:#f2f6fc;
+  --line:#dce4ef;--line2:#e8eff8;--ink:#13243a;--soft:#516378;
+  --app:#2f5584;--gold:var(--app);--oro-simbolo:#ad7929;--red:#a23625;
+  --tint:#e7effa;--sobre-oro:#fff;--fs:17.28px;--interlineado:1.62;
+  --top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--bottom:var(--bot);
+  --edge:max(18px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --tab-alto:70px;--tab-pie:max(8px,var(--bot));color-scheme:light;
+}
+html.claro{
+  --cielo:#efe6d9;--bg:#f8f2e7;--card:#fffaf0;--card2:#f3ecdf;
+  --line:#e4dccd;--line2:#eee7dc;--ink:#202936;--soft:#555f6e;--tint:#e5e9ec;
+}
+html.noche{
+  --cielo:#182a42;--bg:#0e1a2b;--card:#18263b;--card2:#1d304b;
+  --line:#31435e;--line2:#273c59;--ink:#f4eee2;--soft:#afbdce;
+  --app:#a3c0e8;--oro-simbolo:#e6bd6a;--red:#f19280;--tint:#253b56;--sobre-oro:#0e1a2b;
+  color-scheme:dark;
+}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-padding-top:calc(var(--hh,80px) + 12px);-webkit-text-size-adjust:100%;background:var(--bg)}
-/* Sin zoom ni selección de texto; los campos de escritura siguen editables */
+html{
+  scroll-padding-top:calc(var(--hh,68px) + 12px);
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;background-color:var(--cielo);
+  scrollbar-width:none;
+}
+html::-webkit-scrollbar{display:none}
 html,body,button,a{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{
+  margin:0;min-height:100dvh;background:linear-gradient(to bottom,var(--cielo) calc(var(--hh,58px) + 10px),var(--bg) 235px);
+  color:var(--ink);font:500 16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;
+  -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
 textarea,input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -19,56 +44,39 @@ button{cursor:pointer}
 .cruz{display:inline-block;width:.8em;height:.8em;vertical-align:-.05em;fill:var(--red)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Barra superior fija y opaca */
-header{
-  --margen:max(14px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
-  --ancho:760px;
-  position:fixed;top:0;left:0;right:0;z-index:21;
-  background-color:var(--bg);box-shadow:0 1px 0 var(--line);
-  padding:calc(10px + var(--top)) var(--margen) 10px
+/* Cabecera fija, con el título centrado entre controles del mismo ancho. */
+.bar{
+  position:fixed;inset:var(--em-desfase,0px) 0 auto;z-index:21;
+  padding:calc(7px + var(--top)) var(--edge) 7px;
+  background:var(--cielo);
 }
-/* Inicio y Aa tienen anchos distintos. Las dos columnas iguales centran el título en la pantalla. */
-header .in{
-  --lado:min(20vw,72px);
-  max-width:var(--ancho);margin:0 auto;
-  display:grid;grid-template-columns:var(--lado) minmax(0,1fr) var(--lado);
-  align-items:center;gap:clamp(6px,2vw,10px)
+.bar .in{
+  max-width:760px;margin:0 auto;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+  align-items:center;gap:6px;
 }
-header .brand{grid-column:1 / 3}
-header .round{justify-self:end}
-header .back{justify-self:start;white-space:nowrap}
-.back{display:inline-flex;align-items:center;gap:2px;height:44px;padding:0;border:0;background:none;color:var(--gold);font-weight:700;font-size:16px}
-.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.02em}
-.brand b{color:var(--gold);font-weight:800}
-.ht{text-align:center;font-weight:760;font-size:16px;line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:355px){
-  header .ht,header .back{font-size:15px}
+.bar .brand{grid-column:2;display:grid;place-items:center;min-width:0}
+.bar .em-aa{grid-column:3;justify-self:end}
+.bar .back{
+  display:grid;place-items:center;grid-column:1;width:44px;height:44px;border-radius:50%;
+  color:var(--app);text-decoration:none;
 }
-.round{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:800}
-/* Aa flota bajo su botón sin aumentar la altura que mide la cabecera. */
-.round[aria-expanded=true]{background:var(--tint);border-color:var(--gold);color:var(--gold)}
-.panel{
-  position:absolute;top:calc(100% + 8px);right:max(var(--margen),(100% - var(--ancho)) / 2);
-  width:min(332px,100% - 2 * var(--margen));
-  max-height:calc(100dvh - var(--hh,64px) - var(--bot) - 20px);
-  overflow-y:auto;overscroll-behavior:contain;
-  display:grid;gap:12px;padding:14px;
-  background:var(--card);border:1px solid var(--line);border-radius:18px;
-  box-shadow:0 8px 28px #08182929,0 2px 6px #0818290d
+.bar .back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ht{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .em-aa{
+  display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;
+  background:var(--line2);color:var(--ink);font:800 16px/1 var(--fu);
 }
-.panel .version-app{font-size:13px;line-height:1.4;color:var(--soft);text-align:center}
-.seg{display:block}
-.seg>span{display:block;font:600 12px/1 var(--fu);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:2px 2px 10px}
-.seg .pista{display:flex;gap:6px;align-items:center;min-height:58px;padding:3px 4px;border-radius:13px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.seg button{flex:1;min-width:0;height:46px;padding:0 2px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 15px/1 var(--fu);white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--gold);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-html[data-tema=noche] .seg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 14%,var(--card))}
-.seg button[data-f="0"]{font-size:14px}.seg button[data-f="1"]{font-size:17px}.seg button[data-f="2"]{font-size:20px}.seg button[data-f="3"]{font-size:23px}
+.bar :is(.back,.em-aa):active{background-color:var(--tint)}
+html:has(#apertura) .bar .in{visibility:hidden}
+html.entrada-circulo .bar .in{animation:entrada-cabecera 190ms ease-out both}
+@keyframes entrada-cabecera{from{opacity:0}to{opacity:1}}
+
 /* texto justificado (opción del panel Aa) */
 html.just :is(.parte p.tx,.parte p.rub,.fundido p.rub,.parte .vr,.parte .lat,.evangelio p,.plan dd,.preg>span,.nota):not(.verso){text-align:justify;-webkit-hyphens:manual;hyphens:manual}
 :is(.parte p.tx,.parte p.rub,.fundido p.rub,.parte .vr,.parte .lat,.evangelio p,.plan dd,.preg>span,.nota){-webkit-hyphens:none;hyphens:none}
 
-main{max-width:760px;margin:0 auto;padding:var(--hh,calc(66px + var(--top))) max(16px,env(safe-area-inset-left)) calc(150px + var(--bot))}
+main{max-width:760px;margin:0 auto;padding:var(--hh,calc(58px + var(--top))) var(--edge) calc(var(--tab-alto) + var(--tab-pie) + 18px)}
+main[data-vista^="parte-"]{padding-bottom:calc(var(--tab-alto) + var(--tab-pie) + 82px)}
 .hero{margin:18px 0 22px;border-radius:22px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);padding:26px 20px 22px;text-align:center}
 .hero{overflow:hidden}.hero .paisaje{display:block;width:calc(100% + 40px);height:150px;margin:-26px -20px 2px;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}html[data-tema=noche] .hero .paisaje{filter:brightness(.62) saturate(.85)}
 .hero small{display:block;color:var(--gold);font-weight:700;font-size:13px}
@@ -78,9 +86,9 @@ main{max-width:760px;margin:0 auto;padding:var(--hh,calc(66px + var(--top))) max
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:750;font-size:15px;text-decoration:none;color:var(--ink)}
 .btn.gold{background:var(--gold);border-color:var(--gold);color:var(--sobre-oro)}
 h2.lh{font-size:21px;letter-spacing:-.02em;margin:26px 4px 12px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
-.row{display:flex;gap:14px;align-items:center;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink);text-decoration:none}
-.row:first-child{border-top:0}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{position:relative;display:flex;gap:14px;align-items:center;width:100%;padding:14px 16px;border:0;background:none;text-align:left;color:var(--ink);text-decoration:none}
+.row + .row::before{content:'';position:absolute;inset:0 15px auto;height:1px;background:var(--line)}
 .row .n{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--tint);color:var(--red);font:800 15px Manrope,sans-serif}
 .row .t{flex:1;font-weight:750;font-size:17px;line-height:1.3}
 .row .t small{display:block;font-weight:500;font-size:13.5px;color:var(--soft);margin-top:2px}
@@ -111,47 +119,58 @@ h3{font-size:calc(var(--fs) + 3px);margin:28px 0 8px;letter-spacing:-.01em;text-
 .nota strong{color:var(--ink);display:block;margin-bottom:4px}
 .nota p{margin:6px 0;white-space:pre-wrap;color:var(--ink);font-size:var(--fs)}
 .nota a{color:var(--gold)}
-.preg{display:grid;grid-template-columns:1.75em 1fr;gap:8px;padding:12px 14px 12px 8px;border-top:1px solid var(--line);font-size:var(--fs);line-height:1.55;cursor:pointer}
+.preg{display:grid;grid-template-columns:1.6em 1fr;gap:8px;width:100%;padding:13px 15px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;font-size:var(--fs);line-height:1.55;cursor:pointer}
+.preguntas-del-circulo{margin:14px 0 20px}
 .preg:first-child{border-top:0}
 .preg span,.chk span{overflow-wrap:anywhere}
 .preg .nm{font-weight:800;color:var(--gold);text-align:right}
 .preg .com{grid-column:2;color:var(--soft);font-size:calc(var(--fs) - 2px);font-style:italic}
-.preg.on{background:var(--tint);border-radius:12px}
+.preg.on{background:var(--tint)}
 .om{color:var(--soft);font-size:14px;text-align:center;margin:8px 0}
 .om a{color:var(--gold)}
 .tabs2{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:16px 0}
 .tabs2 button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;font-weight:700;font-size:14px;color:var(--soft)}
 .tabs2 button[aria-pressed=true]{background:var(--gold);color:var(--sobre-oro)}
 
-/* Anterior / siguiente y pestañas */
-.pn{position:fixed;left:0;right:0;bottom:calc(62px + var(--bot));z-index:15;background:var(--bg);border-top:1px solid var(--line);padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
-.pn .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
-.pn button{min-height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:750;font-size:15px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pn .next{background:var(--gold);border-color:var(--gold);color:var(--sobre-oro)}
+/* La navegación por las ocho partes se mantiene por encima del menú inferior. */
+.pn{
+  position:fixed;left:var(--edge);right:var(--edge);bottom:calc(var(--tab-alto) + var(--tab-pie) + 12px);
+  z-index:15;max-width:602px;margin:auto;padding:6px;background:var(--card);border-radius:26px;
+  border:1px solid var(--line);box-shadow:0 3px 15px #10162c0e;
+}
+.pn .in{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.pn button{min-height:42px;border-radius:22px;border:0;background:var(--line2);font-weight:750;font-size:15px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn .next{background:var(--app);color:var(--sobre-oro)}
 .pn button:disabled{visibility:hidden}
 .dots{display:flex;gap:5px}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
-.dots i.on{background:var(--gold);width:18px;border-radius:4px}
-.tabs{position:fixed;z-index:20;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(6px,env(safe-area-inset-left)) calc(4px + var(--bot));background-color:var(--bg);border-top:1px solid var(--line)}
-.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;color:var(--soft);font:660 12px/1.2 Manrope,sans-serif;text-decoration:none}
-.tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
-.tabs a.on{color:var(--gold);font-weight:800}
-.tabs a.on svg{stroke-width:2.2}
-.tabs a[href="#inicio"] svg{stroke-width:2.1}
-.tabs a[href="#inicio"].on svg{stroke-width:2.5}
-.tabs a.on::before{content:'';position:absolute;top:-6px;height:3px;width:min(46px,78%);border-radius:0 0 4px 4px;background:currentColor}
+.dots i.on{background:var(--app);width:18px;border-radius:4px}
+.tabs{
+  position:fixed;z-index:20;inset:auto 0 var(--tab-pie);margin:auto;
+  width:min(calc(100% - 2 * max(10px,env(safe-area-inset-left),env(safe-area-inset-right))),628px);
+  height:var(--tab-alto);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:6px 7px;border:1px solid var(--line);border-radius:44px;background:var(--card);
+}
+.tabs a{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:0 3px;color:var(--soft);font:660 clamp(10px,2.9vw,12px)/1.2 var(--fu);
+  text-decoration:none;white-space:nowrap;
+}
+.tabs svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.62;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--app);font-weight:760}
 
 /* Preparar */
 .prep .campo-notas{border-radius:14px;background:var(--card);padding-block:9px}
-.prep textarea{min-height:120px;resize:vertical}
+.prep .campo-notas textarea{height:120px;resize:none}
 .prep label.f{display:block;font-weight:750;margin:18px 4px 8px}
 .prep label.f small{display:block;font-weight:500;color:var(--soft);font-size:13.5px}
-.chk{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.chk{border-top:1px solid var(--line)}
 .chk:first-child{border-top:0}
+.chk-fila{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;cursor:pointer}
 .chk input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--gold)}
 .chk span{font-size:15px;line-height:1.5}
 .chk.off span{color:var(--soft);text-decoration:line-through}
-.qc{grid-column:2;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:8px 10px;font-size:16px}
+.qc{display:block;width:calc(100% - 64px);margin:0 14px 12px 50px;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:8px 10px;font-size:16px}
 .saved{color:var(--soft);font-size:13px;text-align:center;margin:12px 0;min-height:18px}
 
 /* Notas personales */
@@ -189,69 +208,42 @@ input[type=date]{min-height:40px;border-radius:10px;border:1px solid var(--line)
 .buscar{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin:6px 0 4px}
 .nuevo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px;color:var(--soft);font-size:14px}
 
-/* Mientras se escribe, sin barras fijas abajo y con sitio para el teclado */
-body.escribiendo .pn,body.escribiendo .tabs{transform:translateY(calc(100% + 80px));pointer-events:none}
-body.escribiendo main{padding-bottom:calc(40vh + var(--bot))}
+/* La cabecera sigue accesible al escribir y el pie deja sitio al teclado. */
+body.escribiendo :is(.pn,.tabs.cristal){transform:translateY(calc(100% + 94px));pointer-events:none;visibility:hidden}
+body.escribiendo main{padding-bottom:calc(24px + var(--bot))}
 
-/* ---------- Transiciones y movimientos suaves ---------- */
-:root{--suave:cubic-bezier(.22,.8,.24,1)}
-/* Cambio de pantalla: la nueva entra desde el lado hacia el que se avanza */
-.vista{animation:.32s var(--suave) both aparecer}
-.vista.desde-derecha{animation-name:desde-derecha}
-.vista.desde-izquierda{animation-name:desde-izquierda}
-@keyframes aparecer{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes desde-derecha{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
-@keyframes desde-izquierda{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
-/* Las tarjetas de la portada y de Mis notas aparecen en cascada */
-.vista .hero,.vista .list .row,.vista .circ{animation:.42s var(--suave) backwards subir}
-.vista .list .row:nth-child(2){animation-delay:.03s}.vista .list .row:nth-child(3){animation-delay:.06s}
-.vista .list .row:nth-child(4){animation-delay:.09s}.vista .list .row:nth-child(5){animation-delay:.12s}
-.vista .list .row:nth-child(6){animation-delay:.15s}.vista .list .row:nth-child(7){animation-delay:.18s}
-.vista .list .row:nth-child(8){animation-delay:.21s}
-.vista .circ:nth-of-type(2){animation-delay:.05s}.vista .circ:nth-of-type(3){animation-delay:.1s}
-@keyframes subir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-/* Panel Aa: baja al abrirse y sube al cerrarse */
-.panel{transform-origin:top right;animation:.22s var(--suave) both bajar}
-.panel.cerrando{animation:.17s ease-in both cerrar}
-@keyframes bajar{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes cerrar{to{opacity:0;transform:translateY(-8px) scale(.97)}}
-/* Cambio del Confíteor */
-.fundido{animation:.3s ease both aparecer}
-/* Al pulsar, los botones ceden un poco */
-.btn,.round,.back,.row,.seg button,.tabs2 button,.pn button,.acc button,.tabs a{transition:transform .14s ease,background-color .2s ease,color .2s ease,border-color .2s ease,opacity .2s ease}
-.btn:active,.round:active,.seg button:active,.tabs2 button:active,.pn button:active,.acc button:active{transform:scale(.96)}
-.row:active{background:var(--tint)}
-.tabs a:active svg{transform:scale(.9)}
-.tabs svg{transition:transform .14s ease}
-/* Marca de la pestaña activa y puntos de avance */
-.tabs a.on::before{animation:.3s var(--suave) both crecer}
-@keyframes crecer{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
-.dots i{transition:width .3s var(--suave),background-color .3s ease}
-/* Pregunta del examen señalada */
-.preg{transition:background-color .25s ease}
-/* Notas: al abrir un Círculo, su contenido aparece suavemente */
-.circ[open] .np,.circ[open] .acc{animation:.28s var(--suave) both subir}
-.circ summary .ch{display:inline-block;transition:transform .25s var(--suave)}
+:root{--suave:cubic-bezier(.22,.75,.22,1)}
+.fundido{animation:.22s ease both aparecer}
+@keyframes aparecer{from{opacity:0}to{opacity:1}}
+@keyframes subir{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.btn,.back,.tabs2 button,.pn button,.acc button{transition:background-color .19s ease,color .19s ease,opacity .19s ease}
+.btn:active,.tabs2 button:active,.pn button:active,.acc button:active{opacity:.82}
+.dots i{transition:width .25s var(--suave),background-color .25s ease}
+.circ[open] .np,.circ[open] .acc{animation:.22s var(--suave) both subir}
+.circ summary .ch{display:inline-block;transition:transform .19s var(--suave)}
 .circ[open] summary .ch{transform:rotate(90deg)}
-/* Barras de abajo: se esconden y vuelven deslizándose */
-.pn,.tabs{transition:transform .28s var(--suave)}
-.pn{animation:.3s var(--suave) backwards asomar}
-@keyframes asomar{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+
+/* El grupo recorta el resaltado en las esquinas de los extremos. */
+:is(.list > .row,.list .preg,.list .chk,.circ > summary,.enlace-preguntas):active{
+  background-color:var(--line2);transform:none;
+}
+@media (hover:hover) and (pointer:fine){
+  :is(.list > .row,.list .preg,.list .chk,.circ > summary,.enlace-preguntas):hover{background-color:var(--line2)}
+}
+:is(.list > .row,.list .preg,.list .chk,.circ > summary,.enlace-preguntas):focus-visible{outline-offset:-3px}
+.circ > summary{min-height:55px}
+.evangelio-hoy{margin-bottom:20px}
+
 /* Recuadros de escritura */
 .campo-notas,input{transition:border-color .2s ease,box-shadow .2s ease}
 .campo-notas:focus-within,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--tint);outline:none}
 .campo-notas textarea:focus{outline:none}
 .ok,.saved{transition:opacity .3s ease}
-/* Cambio de fondo en Aa */
-body,header,.list,.box,.mis,.nota{transition-property:background-color,border-color,color;transition-duration:.3s}
-@media (prefers-reduced-motion:reduce){.vista,.panel,.fundido,.pn,.circ .np{animation:none!important}}
-
-/* Marca en horizontal, como en el Misal y Oraciones */
-.marca{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:4px;color:var(--ink);text-decoration:none;font:800 clamp(19px,5.5vw,25px)/1.12 Manrope,sans-serif;letter-spacing:-.035em;word-spacing:.06em;white-space:nowrap}
-.marca img{flex:none;mix-blend-mode:multiply}
-html[data-tema=noche] .marca img{mix-blend-mode:screen;filter:invert(1) brightness(1.15)}
-.marca strong{color:var(--gold);font-weight:inherit}
-@media (max-width:374px){.marca{gap:6px}.marca img{width:32px;height:32px}}
+/* Marca y texto de cabecera comparten el trazo y la tipografía del inicio. */
+.marca{display:flex;align-items:center;gap:6px;font:800 clamp(16px,4.6vw,23px)/1.12 var(--fu);letter-spacing:-.05em;min-height:44px}
+.marca svg{flex:none;width:29px;height:29px;color:var(--app)}
+.marca span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-spacing:.06em}
+.marca strong{color:var(--app);font-weight:inherit}
 
 /* ---------- Tipografía igual que el Misal y el Libro de oraciones ---------- */
 :root{--fu:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bold:740;--fdw:800;--fdls:-.037em}
@@ -260,12 +252,12 @@ b,strong{font-weight:var(--bold)}
 .vr b,.tx b{font-weight:var(--bold)}
 /* Títulos: grosor 800 y espaciado cerrado */
 .parte h1,.hero h1{font-weight:var(--fdw);letter-spacing:var(--fdls)}
-.parte h1{font-size:min(2rem,8.7vw);line-height:1.16}
+.parte h1{font-size:min(2rem,8.7vw);line-height:1.16;text-wrap:balance}
 h3{font-weight:var(--fdw);font-size:min(1.72rem,8vw);line-height:1.21;letter-spacing:var(--fdls)}
 h2.lh{font-weight:var(--fdw);letter-spacing:var(--fdls)}
 .kk{font:600 12px/1 var(--fu);letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:12px}
 /* Texto: tamaño, interlineado y márgenes del Misal */
-.tx,.vr,.plan dd,.preg,.nota p,.circ .np p{line-height:1.62}
+.tx,.vr,.plan dd,.preg,.nota p,.circ .np p,.evangelio .pasaje p{line-height:var(--interlineado)}
 .tx{margin:0 0 .85rem;text-wrap:pretty}
 .vr{margin:0 0 .6rem;text-wrap:pretty}
 .rub{font-size:calc(var(--fs) * .86);line-height:1.42;margin:1rem 0 .55rem;text-wrap:pretty}
@@ -273,7 +265,7 @@ h2.lh{font-weight:var(--fdw);letter-spacing:var(--fdls)}
 .sig{font-weight:400}
 .vr .sig{font-size:calc(var(--fs) * 1.08)}
 /* Botones y barras con la misma letra */
-.ht{font:760 16px/1.3 var(--fu);letter-spacing:-.01em}
+.ht{font:800 clamp(15px,4vw,17px)/1.3 var(--fu);letter-spacing:-.035em}
 .tabs a{letter-spacing:-.01em}
 
 /* Parte II. El pasaje se puede plegar para dejar sitio a las notas. */
@@ -292,18 +284,6 @@ h2.lh{font-weight:var(--fdw);letter-spacing:var(--fdls)}
 .estado-evangelio button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--gold);font-weight:var(--bold)}
 .evangelio + .mis{margin-top:22px}
 
-.ir-copias {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  min-height:44px;
-  padding-top:6px;
-  border-top:1px solid var(--line);
-  font-weight:700;
-  color:var(--ink);
-  text-decoration:none;
-}
-.ir-copias span { font-size:1.35em; color:var(--soft); }
 .vista .historial {
   --action:var(--gold);
   --on-action:var(--sobre-oro);
@@ -317,7 +297,3 @@ h2.lh{font-weight:var(--fdw);letter-spacing:var(--fdls)}
 .serviam span{display:block;font-weight:600;font-size:.72em;color:var(--soft);margin-top:2px}
 .trad{display:block;margin-top:3px;font-weight:500;font-size:.88em;line-height:1.5;color:var(--soft)}
 .rub .trad{color:inherit;opacity:.8}
-/* ---------- Color propio del Círculo: azul, el mismo del icono ---------- */
-:root,html[data-tema=claro]{--gold:#2f5584;--tint:rgba(47,85,132,.1);--sobre-oro:#fff}
-html[data-tema=noche]{--gold:#a3c0e8;--tint:rgba(163,192,232,.14);--sobre-oro:#0e1a2b}
-html[data-tema=noche] .marca img{mix-blend-mode:normal;filter:brightness(2.1) saturate(.75)}

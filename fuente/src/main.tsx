@@ -1,5 +1,5 @@
 import './borde-ios.js';
-import { vigilarActualizaciones } from './actualizaciones.js';
+import { buscarActualizacion, vigilarActualizaciones } from './actualizaciones.js';
 import './estilos.css';
 import './copias.css';
 import { Copias } from './Copias.jsx';
@@ -10,12 +10,15 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode,
 import { PLAN, confiteor } from './datos';
 import { examenLocal, observarExamen, preguntasActivas, subtituloExamen } from '../../examen.js';
 import original from '../../examen.json';
-import simbolo from '../../simbolo.svg?inline';
 import { Evangelio } from './Evangelio';
 import { paisaje } from './paisaje';
 import { PRECES, type LineaPreces } from './preces';
 import { vigilarSilabas } from './silabas.js';
 import { Preguntas as GestorPreguntas } from './Preguntas';
+import { AjustesLectura, BotonAa, Hoja, Interlineado, PanelAa } from './menus/Menus';
+import { useAjusteMenus } from './menus/Desenfoque';
+import { MenuCristal } from './menus/MenuCristal';
+import { usePaso } from './menus/Transiciones';
 
 type Preguntas = { id: number; texto: string }[];
 
@@ -31,6 +34,9 @@ type Prep = {
   fs: number;
   tema: Tema;
   alinear?: 'justify' | 'left';
+  tamanoPersonal?: boolean;
+  interlineado?: number;
+  desenfoque?: boolean;
 };
 type Notas = Record<string, Record<string, string | number>>;
 
@@ -83,8 +89,11 @@ const inicialPrep = (): Prep => {
           ? 'claro'
           : 'blanco';
   // Tamaños de la versión anterior → los equivalentes actuales.
-  const fs = ({ 16: 15.5, 18: 17.28, 21: 20, 24: 23 } as Record<number, number>)[p.fs] ?? p.fs;
-  return { ...p, tema, fs, alinear: p.alinear === 'left' ? 'left' : 'justify' };
+  const anterior = ({ 16: 15.5, 18: 17.28, 21: 20, 24: 23 } as Record<number, number>)[p.fs] ?? p.fs;
+  const tamanoPersonal = p.tamanoPersonal === true && Number.isInteger(p.fs) && p.fs >= 18 && p.fs <= 31;
+  const fs = tamanoPersonal ? p.fs : [15.5, 17.28, 20, 23].includes(anterior) ? anterior : 17.28;
+  const interlineado = [1.45, 1.62, 1.85].includes(p.interlineado ?? 0) ? p.interlineado : 1.62;
+  return { ...p, tema, fs, tamanoPersonal, interlineado, alinear: p.alinear === 'left' ? 'left' : 'justify' };
 };
 
 const hoy = () => {
@@ -258,18 +267,19 @@ function Examen({ prep, cambiar, preguntas }: ConPreguntas) {
       )}
       {!preguntas.length && <p className="om">El examen no tiene preguntas.</p>}
       {activas.length > 0 && (
-        <div className="box" style={{ padding: '6px 8px' }}>
+        <div className="list preguntas-del-circulo">
           {activas.map(({ id: n, texto, numero }) => (
-            <div
+            <button
               key={n}
+              type="button"
               className={'preg' + (marcada === n ? ' on' : '')}
-              tabIndex={0}
+              aria-pressed={marcada === n}
               onClick={() => setMarcada(marcada === n ? 0 : n)}
             >
               <span className="nm">{numero}.</span>
               <span>{texto}</span>
               {prep.comentarios[n] && <span className="com">{prep.comentarios[n]}</span>}
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -498,7 +508,7 @@ function CajaNotas({
           const el = e.currentTarget;
           // Espera a que se abra el teclado y deja el recuadro a la vista.
           setTimeout(() => {
-            if (document.activeElement === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            if (document.activeElement === el) el.scrollIntoView({ block: 'nearest' });
           }, 350);
         }}
         onChange={(e) => {
@@ -536,7 +546,7 @@ function MisNotas({
     .filter((f) => conTexto(notas[f]).length)
     .sort()
     .reverse();
-  const q = sinTildes(filtro);
+  const q = sinTildes(filtro.trim());
   const visibles = fechas.filter(
     (f) => !q || sinTildes(fechaLarga(f) + ' ' + conTexto(notas[f]).map((k) => notas[f][k]).join(' ')).includes(q),
   );
@@ -555,7 +565,7 @@ function MisNotas({
           Empezar
         </button>
       </div>
-      {fechas.length > 2 && (
+      {fechas.length > 0 && (
         <input
           className="buscar"
           type="search"
@@ -683,7 +693,8 @@ function Preparar({ prep, cambiar, preguntas }: ConPreguntas) {
         {preguntas.map(({ id: n, texto }, i) => {
           const off = prep.omitir.includes(n);
           return (
-            <label className={'chk' + (off ? ' off' : '')} key={n}>
+            <div className={'chk' + (off ? ' off' : '')} key={n}>
+              <label className="chk-fila">
               <input
                 type="checkbox"
                 checked={!off}
@@ -694,10 +705,12 @@ function Preparar({ prep, cambiar, preguntas }: ConPreguntas) {
               <span>
                 <b>{i + 1}.</b> {texto}
               </span>
+              </label>
               {!off && (
                 <input
                   className="qc"
                   placeholder="Comentario (opcional)"
+                  aria-label={'Comentario de la pregunta ' + (i + 1)}
                   value={prep.comentarios[n] || ''}
                   onChange={(e) => {
                     cambiar({ comentarios: { ...prep.comentarios, [n]: e.target.value } });
@@ -705,7 +718,7 @@ function Preparar({ prep, cambiar, preguntas }: ConPreguntas) {
                   }}
                 />
               )}
-            </label>
+            </div>
           );
         })}
       </div>
@@ -731,7 +744,7 @@ function Preparar({ prep, cambiar, preguntas }: ConPreguntas) {
 
 /* ---------- Portada ---------- */
 
-function Inicio({ prep, preguntas }: { prep: Prep; preguntas: Preguntas }) {
+function Inicio({ prep, preguntas, empezarHoy }: { prep: Prep; preguntas: Preguntas; empezarHoy: () => void }) {
   return (
     <>
       <section className="hero">
@@ -745,7 +758,7 @@ function Inicio({ prep, preguntas }: { prep: Prep; preguntas: Preguntas }) {
         <small>{fechaLarga(hoy())}</small>
         <h1>Círculo de estudios</h1>
         <div className="cta">
-          <a className="btn gold" href="#parte-1" data-empezar="">
+          <a className="btn gold" href="#parte-1" onClick={empezarHoy}>
             Empezar el Círculo
           </a>
           <a className="btn" href="#preparar">
@@ -753,10 +766,17 @@ function Inicio({ prep, preguntas }: { prep: Prep; preguntas: Preguntas }) {
           </a>
         </div>
       </section>
+      <div className="list evangelio-hoy">
+        <a className="row" href="#parte-2" onClick={empezarHoy}>
+          <span className="n" aria-hidden="true">II</span>
+          <span className="t">Evangelio del día</span>
+          <span className="ch" aria-hidden="true">›</span>
+        </a>
+      </div>
       <h2 className="lh">Partes del Círculo</h2>
       <div className="list">
         {PARTES.map((p, i) => (
-          <a className="row" href={'#parte-' + (i + 1)} key={p.n} data-empezar={i === 1 ? '' : undefined}>
+          <a className="row" href={'#parte-' + (i + 1)} key={p.n} onClick={i === 1 ? empezarHoy : undefined}>
             <span className="n">{p.n}</span>
             <span className="t">
               {p.t}
@@ -784,57 +804,55 @@ function Inicio({ prep, preguntas }: { prep: Prep; preguntas: Preguntas }) {
 
 // En horizontal, como el Misal y Oraciones: símbolo de la pantalla de arranque y nombre.
 const Marca = () => (
-  <a className="marca" href="#inicio" aria-label="Círculo de estudios, portada">
-    <img src={simbolo} width="36" height="36" alt="" draggable={false} />
+  <div className="marca" aria-label="Círculo de estudios">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="9" />
+      <path d="M50 31v40M38 45h24" fill="none" stroke="var(--oro-simbolo)" strokeWidth="8.5" strokeLinecap="round" />
+    </svg>
     <span>
       Círculo <strong>de estudios</strong>
     </span>
-  </a>
+  </div>
 );
 
 /* ---------- Aplicación ---------- */
 
 const esGestor = (h: string) => /^preguntas(?:\/(?:nueva|[1-9]\d*))?$/.test(h);
+const esParte = (h: string) => /^parte-[1-8]$/.test(h);
+const secciones = ['inicio', 'parte-5', 'notas', 'preparar', 'ajustes'];
+function leerHash() {
+  const h = location.hash.slice(1);
+  return secciones.includes(h) || h === 'copias' || esGestor(h) || esParte(h) ? h : 'inicio';
+}
 function ordenPantalla(h: string) {
   if (esGestor(h)) return h === 'preguntas' ? 12 : 13;
   const parte = h.match(/^parte-([1-8])$/);
-  return parte ? +parte[1] : h === 'notas' ? 10 : h === 'preparar' ? 11 : h === 'copias' ? 12 : 0;
+  if (parte) return +parte[1];
+  if (h === 'copias') return 19;
+  if (h === 'ajustes') return 18;
+  if (h === 'preparar') return 11;
+  return h === 'notas' ? 10 : 0;
+}
+
+function sentidoPantalla(desde: string, hasta: string) {
+  if (esParte(desde) && esParte(hasta)) return ordenPantalla(desde) < ordenPantalla(hasta) ? 'forward' : 'back';
+  if (secciones.includes(desde) && secciones.includes(hasta)) return 'tab';
+  return ordenPantalla(desde) < ordenPantalla(hasta) ? 'forward' : 'back';
 }
 
 // La transición pertenece a la navegación. Abrir Aa no debe reiniciar la animación de la lectura.
 function useHash() {
-  const [vista, setVista] = useState(() => ({ h: location.hash.slice(1), dir: 'aparece' }));
+  const [vista, setVista] = useState(leerHash);
   useEffect(() => {
-    const f = () => {
-      const h = location.hash.slice(1);
-      setVista((previa) => {
-        const avance = ordenPantalla(h) - ordenPantalla(previa.h);
-        return { h, dir: avance === 0 ? 'aparece' : avance > 0 ? 'desde-derecha' : 'desde-izquierda' };
-      });
-    };
+    const f = () => setVista(leerHash());
     addEventListener('hashchange', f);
     return () => removeEventListener('hashchange', f);
   }, []);
   return vista;
 }
 
-// Mismo tamaño de texto que el Misal (1,08 rem = 17,28 px) y tres grados más.
-const TAM: [number, string][] = [
-  [15.5, 'Letra pequeña'],
-  [17.28, 'Letra normal'],
-  [20, 'Letra grande'],
-  [23, 'Letra muy grande'],
-];
-const TEMAS: [Tema, string][] = [
-  ['auto', 'Auto'],
-  ['blanco', 'Blanco'],
-  ['claro', 'Claro'],
-  ['noche', 'Noche'],
-];
-const COLOR: Record<Fondo, string> = { blanco: '#ffffff', claro: '#f7f3ea', noche: '#0e1a2b' };
-
 function App() {
-  const { h, dir } = useHash();
+  const h = useHash();
   const [prep, setPrep] = useState(inicialPrep);
   const [preguntas, setPreguntas] = useState<Preguntas>(() => examenLocal(original));
   useEffect(() => observarExamen(setPreguntas), []);
@@ -879,23 +897,11 @@ function App() {
       return hoy();
     }
   });
-  const [panel, setPanelS] = useState(false);
-  const [cerrando, setCerrando] = useState(false);
-  // El panel se cierra con una breve animación antes de desaparecer.
-  const setPanel = (abrir: boolean) => {
-    if (abrir) {
-      setCerrando(false);
-      setPanelS(true);
-    } else if (panel) {
-      setCerrando(true);
-      setTimeout(() => {
-        setPanelS(false);
-        setCerrando(false);
-      }, 170);
-    }
-  };
+  const [panel, setPanel] = useState<'aa' | 'interlineado' | 'instalar' | null>(null);
   const cabecera = useRef<HTMLElement>(null);
-  const tragar = useRef(false);
+  const vista = useRef<HTMLDivElement>(null);
+  const claveVista = esGestor(h) ? 'preguntas' : h;
+  usePaso(vista, claveVista, sentidoPantalla);
 
   const cambiar = (p: Partial<Prep>) =>
     setPrep((viejo) => {
@@ -903,6 +909,12 @@ function App() {
       guardar(KEY, nuevo);
       return nuevo;
     });
+  const ajusteMenus = useAjusteMenus(prep.desenfoque !== false, (desenfoque) => cambiar({ desenfoque }));
+  const cerrar = () => setPanel(null);
+  const abrirCopias = () => {
+    cerrar();
+    location.hash = 'copias';
+  };
   const setFecha = (f: string) => {
     setFechaS(f);
     try {
@@ -923,10 +935,15 @@ function App() {
   useLayoutEffect(() => {
     const raiz = document.documentElement;
     raiz.dataset.tema = fondo;
+    raiz.classList.remove('blanco', 'claro', 'noche');
+    raiz.classList.add(fondo);
     raiz.classList.toggle('just', prep.alinear !== 'left');
     raiz.style.setProperty('--fs', prep.fs + 'px');
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', COLOR[fondo]);
-  }, [fondo, prep.fs, prep.alinear]);
+    raiz.style.setProperty('--interlineado', String(prep.interlineado ?? 1.62));
+    const cielo = getComputedStyle(raiz).getPropertyValue('--cielo').trim();
+    if (cielo) document.querySelector('meta[name=theme-color]')?.setAttribute('content', cielo);
+    document.querySelector('meta[name=color-scheme]')?.setAttribute('content', fondo === 'noche' ? 'dark' : 'light');
+  }, [fondo, prep.fs, prep.alinear, prep.interlineado]);
 
   // Solo la barra fija reserva espacio encima de la lectura.
   useLayoutEffect(() => {
@@ -936,40 +953,10 @@ function App() {
     return () => ro.disconnect();
   }, []);
 
-  useEffect(() => {
-    setPanel(false);
+  useLayoutEffect(() => {
+    setPanel(null);
     window.scrollTo(0, 0);
   }, [h]);
-
-  // El panel Aa se cierra al tocar fuera; ese toque no abre lo que haya debajo.
-  useEffect(() => {
-    const abajo = (e: PointerEvent) => {
-      if (!panel || (e.target as Element).closest('.panel, .round')) return;
-      setPanel(false);
-      tragar.current = true;
-      setTimeout(() => (tragar.current = false), 600);
-    };
-    const clic = (e: MouseEvent) => {
-      if (!tragar.current) return;
-      tragar.current = false;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    const tecla = (e: KeyboardEvent) => {
-      if (panel && e.key === 'Escape') {
-        setPanel(false);
-        cabecera.current?.querySelector<HTMLButtonElement>('.round')?.focus({ preventScroll: true });
-      }
-    };
-    document.addEventListener('pointerdown', abajo);
-    document.addEventListener('click', clic, true);
-    document.addEventListener('keydown', tecla);
-    return () => {
-      document.removeEventListener('pointerdown', abajo);
-      document.removeEventListener('click', clic, true);
-      document.removeEventListener('keydown', tecla);
-    };
-  }, [panel]);
 
   const m = h.match(/^parte-([1-8])$/);
   const actual = m ? +m[1] - 1 : -1;
@@ -977,7 +964,8 @@ function App() {
   // Flechas del teclado para pasar de parte.
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
-      if (actual < 0 || (e.target as Element).matches('textarea,input')) return;
+      if (actual < 0 || document.querySelector('dialog[open]') ||
+        (e.target as Element).matches?.('textarea,input,select,[contenteditable]')) return;
       if (e.key === 'ArrowRight') location.hash = actual < 7 ? 'parte-' + (actual + 2) : 'inicio';
       if (e.key === 'ArrowLeft' && actual > 0) location.hash = 'parte-' + actual;
     };
@@ -985,14 +973,16 @@ function App() {
     return () => removeEventListener('keydown', f);
   }, [actual]);
 
-  const enInicio = !h || h === 'inicio';
+  const enInicio = h === 'inicio';
   const gestion = esGestor(h);
-  const destino = h === 'preguntas' ? 'preparar' : gestion ? 'preguntas' : 'inicio';
-  const titulo = gestion ? 'Preguntas' : actual >= 0 ? PARTES[actual].t : h === 'preparar' ? 'Preparar' : h === 'notas' ? 'Mis notas' : h === 'copias' ? 'Copias de seguridad' : '';
+  const destino = h === 'preguntas' ? 'preparar' : gestion ? 'preguntas' : h === 'copias' ? 'ajustes' : 'inicio';
+  const tituloPantalla: Record<string, string> = { preparar: 'Preparar', notas: 'Mis notas', copias: 'Copias de seguridad', ajustes: 'Ajustes' };
+  const titulo = gestion ? 'Preguntas' : actual >= 0 ? PARTES[actual].t : tituloPantalla[h] || '';
   useEffect(() => {
     document.title = (titulo ? titulo + ' · ' : '') + 'Círculo de estudios';
   }, [titulo]);
-  const tab = gestion || h === 'preparar' ? 'preparar' : h === 'notas' ? 'notas' : h === 'parte-5' ? 'examen' : 'inicio';
+  const tab = gestion ? 'preparar' : h === 'copias' ? 'ajustes' : secciones.includes(h) ? h : 'inicio';
+  const tamanoAa = Math.max(18, Math.min(31, Math.round(prep.fs)));
 
   let contenido: ReactNode;
   if (actual >= 0) {
@@ -1049,18 +1039,28 @@ function App() {
       />
     );
   else if (h === 'copias') contenido = (
-    <Copias servicio={copias} contenido="La copia del día incluye tus preguntas del examen, tus notas, la preparación del Círculo y los ajustes. Guarda el archivo descargado en un lugar privado." />
+    <section className="copias-pagina" aria-label="Copias de seguridad">
+      <Copias servicio={copias} contenido="La copia del día incluye tus preguntas del examen, tus notas, la preparación del Círculo y los ajustes. Guarda el archivo descargado en un lugar privado." />
+    </section>
   );
-  else contenido = <Inicio preguntas={preguntas} prep={prep} />;
+  else if (h === 'ajustes') contenido = (
+    <AjustesLectura
+      letra={() => setPanel('aa')}
+      voz={() => setPanel('interlineado')}
+      tituloVoz="Interlineado"
+      copias={abrirCopias}
+      actualizar={buscarActualizacion}
+      instalar={() => setPanel('instalar')}
+      version={version}
+    >
+      {ajusteMenus}
+    </AjustesLectura>
+  );
+  else contenido = <Inicio preguntas={preguntas} prep={prep} empezarHoy={() => setFecha(hoy())} />;
 
   return (
-    <div
-      onClick={(e) => {
-        // Al empezar o abrir directamente el Evangelio desde la portada se usa la fecha de hoy.
-        if ((e.target as Element).closest('[data-empezar]')) setFecha(hoy());
-      }}
-    >
-      <header ref={cabecera}>
+    <>
+      <header className="bar" ref={cabecera}>
         <div className="in">
           {enInicio ? (
             <div className="brand">
@@ -1068,91 +1068,19 @@ function App() {
             </div>
           ) : (
             <>
-              <button className="back" type="button" aria-label={gestion ? 'Volver a ' + destino : 'Volver al inicio'} onClick={() => (location.hash = destino)}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+              <a className="back" href={'#' + destino} aria-label={destino === 'inicio' ? 'Volver al inicio' : 'Volver a ' + (tituloPantalla[destino] || 'preguntas')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M15 5l-7 7 7 7" />
                 </svg>
-                {gestion ? 'Atrás' : 'Inicio'}
-              </button>
-              <div className="ht">{titulo}</div>
+              </a>
+              <div className="ht" title={titulo}>{titulo}</div>
             </>
           )}
-          <button
-            className="round"
-            type="button"
-            aria-controls={panel ? "ajustes" : undefined}
-            aria-expanded={panel}
-            aria-label="Tamaño de letra y fondo"
-            onClick={() => setPanel(!panel)}
-          >
-            Aa
-          </button>
+          <BotonAa abierto={panel === 'aa'} abrir={() => setPanel('aa')} />
         </div>
-        {panel && (
-          <div id="ajustes" className={'panel' + (cerrando ? ' cerrando' : '')}>
-            <div className="seg">
-              <span>Tamaño de letra</span>
-              <div className="pista">
-                {TAM.map(([v, l], i) => (
-                  <button
-                    key={v}
-                    type="button"
-                    data-f={i}
-                    aria-label={l}
-                    aria-pressed={prep.fs === v}
-                    onClick={() => cambiar({ fs: v })}
-                  >
-                    A
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="seg">
-              <span>Fondo</span>
-              <div className="pista">
-                {TEMAS.map(([v, l]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={prep.tema === v}
-                    title={v === 'auto' ? 'Claro u oscuro según el iPhone' : undefined}
-                    aria-label={v === 'auto' ? 'Automático: claro u oscuro según el iPhone' : undefined}
-                    onClick={() => cambiar({ tema: v })}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="seg">
-              <span>Texto</span>
-              <div className="pista">
-                {(
-                  [
-                    ['justify', 'Justificado'],
-                    ['left', 'A la izquierda'],
-                  ] as const
-                ).map(([v, l]) => (
-                  <button
-                    key={v}
-                    type="button"
-                    aria-pressed={(prep.alinear ?? 'justify') === v}
-                    onClick={() => cambiar({ alinear: v })}
-                  >
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <a className="ir-copias" href="#copias" onClick={() => setPanel(false)}>
-              Copias de seguridad <span aria-hidden="true">›</span>
-            </a>
-            <small className="version-app">Versión {version}</small>
-          </div>
-        )}
       </header>
-      <main>
-        <div key={gestion ? 'preguntas' : h || 'inicio'} className={'vista ' + dir}>
+      <main data-vista={h}>
+        <div ref={vista} key={claveVista} className="vista">
           {contenido}
         </div>
       </main>
@@ -1177,38 +1105,73 @@ function App() {
           </div>
         </nav>
       )}
-      <nav className="tabs" aria-label="Secciones">
+      <MenuCristal className="tabs" aria-label="Secciones" activa={tab}>
         {(
           [
             ['inicio', '#inicio', 'Círculo', 'M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0M12 7.2v9.6M9 10.6h6'],
-            ['examen', '#parte-5', 'Examen', 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'],
+            ['parte-5', '#parte-5', 'Examen', 'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'],
             ['notas', '#notas', 'Mis notas', 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4'],
             ['preparar', '#preparar', 'Preparar', 'M5 4h10l4 4v12H5zM14 4v5h5M8.5 13h7M8.5 16.5h5'],
+            ['ajustes', '#ajustes', 'Ajustes', 'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm8 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'],
           ] as const
         ).map(([id, href, nombre, d]) => (
-          <a key={id} href={href} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined}>
+          <a key={id} href={href} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} draggable={false}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={d} />
             </svg>
             <span>{nombre}</span>
           </a>
         ))}
-      </nav>
-    </div>
+      </MenuCristal>
+      {panel === 'aa' && (
+        <PanelAa
+          tamano={tamanoAa}
+          fondo={prep.tema}
+          justificado={prep.alinear !== 'left'}
+          aplicar={(v) => cambiar({
+            ...(v.tamano !== tamanoAa ? { fs: v.tamano, tamanoPersonal: true } : {}),
+            tema: v.fondo,
+            alinear: v.justificado ? 'justify' : 'left',
+          })}
+          cerrar={cerrar}
+          mas={() => setPanel('interlineado')}
+          tituloVoz="Interlineado"
+          copias={abrirCopias}
+        />
+      )}
+      {panel === 'interlineado' && (
+        <Hoja titulo="Interlineado" cerrar={cerrar}>
+          <Interlineado valor={prep.interlineado ?? 1.62} cambiar={(interlineado) => cambiar({ interlineado })} />
+          <button className="em-principal" type="button" onClick={cerrar}>Listo</button>
+        </Hoja>
+      )}
+      {panel === 'instalar' && (
+        <Hoja titulo="Instalación y uso sin conexión" cerrar={cerrar}>
+          <h3>iPhone y iPad</h3>
+          <p className="em-nota">Abre Círculo en Safari, toca Compartir y elige «Añadir a pantalla de inicio».</p>
+          <h3>Android</h3>
+          <p className="em-nota">Abre Círculo en Chrome y elige «Añadir a pantalla de inicio» desde el menú.</p>
+          <h3>Sin conexión</h3>
+          <p className="em-nota">Puedes abrir el guion, las notas y el último Evangelio que hayas consultado. Para cargar el Evangelio de una fecha nueva necesitas conexión.</p>
+          <button className="em-principal" type="button" onClick={cerrar}>Listo</button>
+        </Hoja>
+      )}
+    </>
   );
 }
 
 // Mientras se escribe, las barras de abajo se ocultan: con el teclado abierto tapaban el recuadro.
-document.addEventListener('focusin', (e) => {
-  if ((e.target as Element).matches?.('textarea, input:not([type=checkbox]):not([type=date])'))
-    document.body.classList.add('escribiendo');
-});
-document.addEventListener('focusout', () =>
-  setTimeout(() => {
-    if (!document.activeElement?.matches('textarea, input:not([type=checkbox]):not([type=date])'))
-      document.body.classList.remove('escribiendo');
-  }, 50),
-);
+const escritura = 'textarea, input:is([type="text"], [type="search"], [type="number"], :not([type]))';
+function posicionTeclado() {
+  const escribiendo = !!document.activeElement?.matches(escritura);
+  document.body.classList.toggle('escribiendo', escribiendo);
+  const desplazamiento = escribiendo ? window.visualViewport?.offsetTop || 0 : 0;
+  document.documentElement.style.setProperty('--em-desfase', desplazamiento + 'px');
+}
+document.addEventListener('focusin', posicionTeclado);
+document.addEventListener('focusout', () => requestAnimationFrame(posicionTeclado));
+window.visualViewport?.addEventListener('resize', posicionTeclado);
+window.visualViewport?.addEventListener('scroll', posicionTeclado);
 
 // Safari ignora user-scalable=no: se bloquea el gesto de pinza (el doble toque lo evita touch-action).
 for (const t of ['gesturestart', 'gesturechange', 'gestureend'])

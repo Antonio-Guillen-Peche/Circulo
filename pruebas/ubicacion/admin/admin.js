@@ -33,7 +33,13 @@ if (window.top !== window.self) {
   document.body.textContent = 'Abre Administración en una ventana independiente.';
   throw Error('Vista integrada no disponible');
 }
-if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.dataset.tema = 'noche';
+const temaSistema = matchMedia('(prefers-color-scheme: dark)');
+function pintarTema() {
+  document.documentElement.dataset.tema = temaSistema.matches ? 'noche' : 'blanco';
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--cielo').trim();
+}
+pintarTema();
+temaSistema.addEventListener('change', pintarTema);
 function decir(id, texto = '', fallo = false) {
   const el = $(id);
   el.textContent = texto;
@@ -72,14 +78,15 @@ function lista() {
     rotulo.append(info);
     const accion = document.createElement('span');
     accion.className = 'accionCentro';
-    accion.textContent = 'Editar';
+    accion.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';
     b.append(rotulo, accion);
     b.onclick = () => ficha(c);
     const borrar = document.createElement('button');
     borrar.type = 'button';
     borrar.className = 'borrarCentro';
     borrar.setAttribute('aria-label', 'Borrar ' + c.nombre);
-    borrar.textContent = 'Borrar';
+    borrar.title = 'Borrar centro';
+    borrar.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
     borrar.onclick = () => revisar(c, c, true);
     fila.append(b, borrar);
     $('lista').append(fila);
@@ -100,7 +107,7 @@ function inicio(mensaje = '', fallo = false) {
   $('activa').checked = general.activa;
   $('estadoPermiso').textContent = conectado ? 'Conectado en este dispositivo' : 'Pendiente de configurar';
   $('estadoPermiso').classList.toggle('activo', conectado);
-  $('gestionar').textContent = conectado ? 'Gestionar' : 'Configurar';
+  $('accionPermiso').textContent = conectado ? 'Gestionar acceso' : 'Configurar acceso';
   decir('avisoGuardado', mensaje, fallo);
   const n = general.centros.filter((c) => c.activo).length;
   decir(
@@ -112,7 +119,7 @@ function inicio(mensaje = '', fallo = false) {
         : 'El acceso está bloqueado. Activa algún centro.',
     general.activa && !n,
   );
-  $('total').textContent = 'Activos · ' + n + '/' + general.centros.length;
+  $('total').textContent = n + ' de ' + general.centros.length + ' activos';
   $('filtro').hidden = general.centros.length < 5;
   $('buscar').value = '';
   lista();

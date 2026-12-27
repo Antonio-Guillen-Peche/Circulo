@@ -10,13 +10,9 @@
     const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
       ? elegido : sistema.matches ? 'noche' : 'blanco';
     inicio.dataset.aspecto = fondo;
+    html.dataset.tema = fondo;
     const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) {
-      const colores = html.dataset.aperturaPanel
-        ? { blanco: '#ffffff', claro: '#f7f3ea', noche: '#0e1a2b' }
-        : { blanco: '#dfeafa', claro: '#efe6d9', noche: '#182a42' };
-      meta.content = colores[fondo];
-    }
+    if (meta) meta.content = { blanco: '#dfeafa', claro: '#efe6d9', noche: '#182a42' }[fondo];
   }
   pintar();
   sistema.addEventListener('change', pintar);

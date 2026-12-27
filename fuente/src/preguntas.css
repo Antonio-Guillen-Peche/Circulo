@@ -1,16 +1,8 @@
-.enlace-preguntas {
-  display:flex; align-items:center; gap:13px;
-  margin:18px 0 22px; padding:15px 16px; background:var(--card);
-  border:1px solid var(--line); border-radius:17px; color:var(--ink);
-  text-align:left; font-size:16px; font-weight:var(--bold); text-decoration:none;
-}
-.enlace-preguntas small { display:block; font-size:14px; font-weight:500; color:var(--soft); margin-top:2px }
-.enlace-preguntas > span:last-child { margin-left:auto; color:var(--soft); font-size:22px }
-.enlace-preguntas svg,.gestionar-examen svg {
+.gestionar-examen svg {
   width:21px; height:21px; flex:none; fill:none; stroke:currentColor;
   stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;
 }
-.enlace-preguntas svg,.gestionar-examen .row svg,.gestionar-examen .numero { color:var(--gold) }
+.gestionar-examen .row svg,.gestionar-examen .numero { color:var(--gold) }
 .gestionar-examen { margin:24px auto 0; max-width:620px; overflow-wrap:anywhere }
 .gestionar-examen .alcance { color:var(--soft); text-align:center; margin:9px auto 22px; max-width:36ch; text-wrap:balance }
 .gestionar-examen .ancho { width:100%; padding:11px 12px; text-align:center }

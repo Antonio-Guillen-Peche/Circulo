@@ -15,6 +15,9 @@ const trazos = {
   ajustes: 'M3 7h3m4 0h11M3 17h11m4 0h3M10 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm8 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
   der: 'M9 18l6-6-6-6',
   izq: 'M15 18l-6-6 6-6',
+  avanzar: 'M4 12h15m-6-6 6 6-6 6',
+  ubicacion: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  candado: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3',
   cerrar: 'M6 6l12 12M6 18L18 6',
   visto: 'M4 13l5 5L20 6',
 };
@@ -138,9 +141,10 @@ export function Interruptor({ texto, detalle, activo, cambiar }: {
   </label>;
 }
 
-export function AjustesLectura({ letra, voz, tituloVoz='Interlineado y voz', copias, actualizar, instalar, version, children }: {
+export function AjustesLectura({ letra, voz, tituloVoz='Interlineado y voz', copias, actualizar, instalar,
+  tituloInstalar='Instalación y uso sin conexión', version, children }: {
   letra:Accion; voz?:Accion; tituloVoz?:string; copias?:Accion; actualizar?:Accion; instalar?:Accion;
-  version:string; children?:ReactNode;
+  tituloInstalar?:string; version:string; children?:ReactNode;
 }) {
   return <div className="em-menu em-ajustes">
     <Grupo titulo="Lectura">
@@ -148,7 +152,7 @@ export function AjustesLectura({ letra, voz, tituloVoz='Interlineado y voz', cop
       {voz && <Fila icono="ajustes" texto={tituloVoz} abrir={voz}/>}
       {copias && <Fila icono="copia" texto="Copias de seguridad" abrir={copias}/>}
       {actualizar && <Fila icono="actualizar" texto="Buscar actualizaciones" abrir={actualizar}/>}
-      {instalar && <Fila icono="instalar" texto="Instalación y uso sin conexión" abrir={instalar}/>}
+      {instalar && <Fila icono="instalar" texto={tituloInstalar} abrir={instalar}/>}
     </Grupo>
     <p className="em-pie">Versión {version}</p>
     {children}

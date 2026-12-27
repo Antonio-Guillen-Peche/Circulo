@@ -65,6 +65,8 @@ function cubrir() {
     // El formulario permanece oculto hasta que haya que pedir acceso de nuevo.
     app.inert = true;
     app.hidden = true;
+    app.querySelectorAll('dialog[open]').forEach((dialogo) => dialogo.close());
+    app.dispatchEvent(new Event('zona-oculta'));
     window.scrollTo(0, 0);
   }
   document.title = titulo;

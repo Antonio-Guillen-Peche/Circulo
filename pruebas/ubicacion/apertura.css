@@ -11,6 +11,9 @@
   --sello-color:#a3c0e8; --sello-oro:#e6bd6a;
   background:#0e1a2b; color:#f4eee2; color-scheme:dark;
 }
+html:not([data-apertura-panel]) #apertura { background: #dfeafa; }
+html:not([data-apertura-panel]) #apertura[data-aspecto=claro] { background: #efe6d9; }
+html:not([data-apertura-panel]) #apertura[data-aspecto=noche] { background: #182a42; }
 #apertura .identidad-inicial {
   height:clamp(85%,var(--alto-inicial,100%),115%); display:grid;
   place-content:center; justify-items:center; gap:18px;
@@ -31,4 +34,5 @@
   @keyframes apagar-identidad { to { opacity:0 } }
   #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
   #apertura.salida { opacity:0; transition:opacity 135ms ease-in-out 150ms; pointer-events:none }
+  html:not([data-apertura-panel]) #apertura.salida { transition:opacity 235ms ease-in-out 50ms; }
 }

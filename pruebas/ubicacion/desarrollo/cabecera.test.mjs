@@ -14,8 +14,8 @@ test('El borde de iOS se carga antes del acceso, también en Administración', (
     assert.ok(html.indexOf('borde-ios.js') < html.indexOf('<body>'));
   }
   assert.equal(leer('app/borde-ios.js'), leer('../../fuente/src/borde-ios.js'));
-  const sinEspacios = (s) => s.replace(/\s+/g, '');
-  assert.ok(sinEspacios(leer('../../fuente/index.html')).includes(sinEspacios(leer('app/borde-ios.css'))));
+  assert.equal(leer('app/borde-ios.css'), leer('../../fuente/src/borde-ios.css'));
+  assert.match(leer('../../fuente/src/main.tsx'), /import '\.\/borde-ios\.css'/);
   assert.doesNotMatch(leer('app/circulo.js'), /getElementById\(["']color-estado["']\)/);
   assert.match(leer('sw.js'), /"app\/borde-ios.css","app\/borde-ios.js"/);
 });

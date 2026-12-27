@@ -11,7 +11,7 @@ const inicial = JSON.parse(leer('examen.json'));
 
 test('El JSON del guion contiene solo preguntas válidas. Las dos portadas anuncian la charla', () => {
   assert.deepEqual(validarExamen(inicial), inicial);
-  for (const archivo of ['index.html', 'fuente/src/main.tsx']) {
+  for (const archivo of ['index.html', 'fuente/src/App.tsx']) {
     const texto = leer(archivo);
     assert.match(texto, /libro espiritual o charla/);
     assert.match(texto, /examen\.json/);

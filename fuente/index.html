@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="es" data-tema="blanco">
+<html lang="es" class="blanco" data-tema="blanco">
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#dfeafa" />
     <meta
       name="viewport"
       content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
     />
     <title>Círculo de estudios</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/manrope.woff2" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="azul-180.png" />
     <link rel="icon" href="azul-192.png" />
@@ -19,50 +20,32 @@
     <script>
       // El fondo elegido se aplica antes del primer dibujo.
       try {
-        var t = JSON.parse(localStorage.getItem('circulo-estudios-1') || '{}').tema;
+        var t = JSON.parse(localStorage.getItem('circulo-estudios-1') || '{}').tema ?? 'auto';
         var m = { dark: 'noche', light: 'claro' };
         t = m[t] || t;
-        if (!t || t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco';
-        if (t === 'claro' || t === 'noche') document.documentElement.dataset.tema = t;
+        if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'noche' : 'blanco';
+        if (!['blanco', 'claro', 'noche'].includes(t)) t = 'blanco';
+        document.documentElement.className = t;
+        document.documentElement.dataset.tema = t;
+        document.querySelector('meta[name=theme-color]').content = {blanco:'#dfeafa', claro:'#efe6d9', noche:'#182a42'}[t];
+        document.querySelector('meta[name=color-scheme]').content = t === 'noche' ? 'dark' : 'light';
       } catch (e) {}
     </script>
-    <style>
-      html { --inicio: #fff; background: var(--inicio) }
-      html[data-tema=claro] { --inicio: #f7f3ea }
-      html[data-tema=noche] { --inicio: #0e1a2b }
-    </style>
-    <style>
-      /* Color estable en la app instalada, sin ocupar espacio en la cabecera. */
-      @supports (-webkit-touch-callout: none) and (-webkit-background-clip: text) {
-        @media (display-mode: standalone) {
-          #color-estado {
-            position: fixed;
-            inset: 0 0 auto;
-            height: 12px;
-            z-index: 22;
-            pointer-events: none;
-            background-color: var(--bg, #fff);
-            -webkit-background-clip: text;
-            background-clip: text;
-          }
-        }
-      }
-    </style>
   </head>
   <body>
     <style>
 /* Primero desaparece el símbolo central. Después se revela toda la interfaz a la vez. */
 #apertura[hidden], #apertura [hidden] { display:none !important }
 #apertura {
-  --sello-color:#2f5584; --sello-oro:#c99a3e;
+  --sello-color:#2f5584; --sello-oro:#ad7929;
   position:fixed; inset:0; z-index:100000; display:block; margin:0; padding:0;
   background:#fff; color:#13243a; touch-action:none; user-select:none;
   -webkit-user-select:none; -webkit-touch-callout:none; text-align:center;
 }
-#apertura[data-aspecto=claro] { background:#f7f3ea; color:#28241e }
-#apertura[data-aspecto=noche] {
+#apertura[data-aspecto=claro] { color:#202936 }
+html.noche #apertura {
   --sello-color:#a3c0e8; --sello-oro:#e6bd6a;
-  background:#0e1a2b; color:#f4eee2; color-scheme:dark;
+  color:#f4eee2; color-scheme:dark;
 }
 #apertura .identidad-inicial {
   height:clamp(85%,var(--alto-inicial,100%),115%); display:grid;
@@ -74,7 +57,7 @@
 }
 #apertura .nombre-inicial {
   font:800 min(8.05vmin,44px)/1.12 var(--fu,Manrope,system-ui,sans-serif);
-  letter-spacing:-.035em; white-space:nowrap; text-transform:none;
+  letter-spacing:-.05em; white-space:nowrap; text-transform:none;
 }
 #apertura b { color:var(--sello-color); font:inherit; letter-spacing:inherit }
 #apertura small { display:block; color:var(--sello-color); margin-top:8px; font:650 min(4.8vmin,22px)/1.2 var(--fu,Manrope,system-ui,sans-serif); letter-spacing:-.02em }
@@ -83,7 +66,7 @@
 @media (prefers-reduced-motion:no-preference) {
   @keyframes apagar-identidad { to { opacity:0 } }
   #apertura.salida .identidad-inicial { animation:apagar-identidad 150ms ease-out both }
-  #apertura.salida { opacity:0; transition:opacity 135ms ease-in-out 150ms; pointer-events:none }
+  #apertura.salida { opacity:0; transition:opacity 235ms ease-in-out 50ms }
 }
 </style>
 <div id="apertura" hidden role="status" aria-label="Abriendo">
@@ -104,13 +87,16 @@
   let tema;
   try { tema = JSON.parse(localStorage.getItem('circulo-estudios-1') || '{}').tema; } catch {}
   const sistema = matchMedia('(prefers-color-scheme: dark)');
-  const elegido = String(tema || 'auto').toLowerCase();
+  const elegido = { dark:'noche', light:'claro', '':'blanco' }[tema] || tema || 'auto';
   function pintar() {
     const fondo = ['claro', 'blanco', 'noche'].includes(elegido)
       ? elegido : sistema.matches ? 'noche' : 'blanco';
     inicio.dataset.aspecto = fondo;
+    html.classList.remove('blanco', 'claro', 'noche');
+    html.classList.add(fondo);
+    html.dataset.tema = fondo;
     const meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.content = fondo === 'noche' ? '#0e1a2b' : fondo === 'claro' ? '#f7f3ea' : '#ffffff';
+    if (meta) meta.content = getComputedStyle(html).getPropertyValue('--cielo').trim();
   }
   pintar();
   sistema.addEventListener('change', pintar);
@@ -128,6 +114,12 @@
     document.removeEventListener('visibilitychange', terminar);
     window.removeEventListener('keydown', terminar, true);
     inicio.remove();
+    document.getElementById('root')?.removeAttribute('inert');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      html.classList.add('entrada-circulo');
+      setTimeout(() => html.classList.remove('entrada-circulo'), 230);
+    }
+    document.dispatchEvent(new Event('circulo-listo'));
   }
   function revelar() {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return terminar();
@@ -161,7 +153,7 @@
 })();
 </script>
     <div id="color-estado" aria-hidden="true"></div>
-    <div id="root"></div>
+    <div id="root" inert></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

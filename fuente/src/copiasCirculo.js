@@ -5,7 +5,10 @@ export function validarCirculo({ prep, notas, preguntas }) {
   const mapa = (v) => v && typeof v === 'object' && !Array.isArray(v);
   const textos = (v, clave) =>
     mapa(v) && Object.entries(v).every(([k, t]) => clave.test(k) && typeof t === 'string');
-  const { sacerdote, omitir, comentarios, tema, fs } = prep;
+  const { sacerdote, omitir, comentarios, tema, fs, tamanoPersonal, alinear, interlineado, desenfoque } = prep;
+  const tamanoValido = tamanoPersonal === true
+    ? Number.isInteger(fs) && fs >= 18 && fs <= 31
+    : [15.5, 17.28, 20, 23].includes(fs);
   if (
     typeof sacerdote !== 'boolean' ||
     !Array.isArray(omitir) ||
@@ -14,7 +17,11 @@ export function validarCirculo({ prep, notas, preguntas }) {
     !Object.keys(comentarios).every((id) => idValido(Number(id))) ||
     !textos(prep.notas, /^(evangelio|norma|lectura|asuntos)$/) ||
     !['auto', 'blanco', 'claro', 'noche'].includes(tema) ||
-    ![15.5, 17.28, 20, 23].includes(fs) ||
+    !tamanoValido ||
+    (tamanoPersonal !== undefined && typeof tamanoPersonal !== 'boolean') ||
+    (alinear !== undefined && !['left', 'justify'].includes(alinear)) ||
+    (interlineado !== undefined && ![1.45, 1.62, 1.85].includes(interlineado)) ||
+    (desenfoque !== undefined && typeof desenfoque !== 'boolean') ||
     !mapa(notas)
   )
     throw Error();
@@ -30,7 +37,11 @@ export function validarCirculo({ prep, notas, preguntas }) {
       throw Error();
   }
   return {
-    prep: { sacerdote, omitir, comentarios, notas: prep.notas, fs, tema },
+    prep: {
+      sacerdote, omitir, comentarios, notas: prep.notas, fs, tema,
+      ...Object.fromEntries(Object.entries({tamanoPersonal, alinear, interlineado, desenfoque})
+        .filter(([, valor]) => valor !== undefined)),
+    },
     notas,
     ...(preguntas === undefined ? {} : { preguntas: validarExamen(preguntas) }),
   };

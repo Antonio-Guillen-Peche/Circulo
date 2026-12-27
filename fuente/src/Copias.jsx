@@ -1,14 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Calendario, OpcionCalendario } from './menus/Calendario';
+import { Icono } from './menus/Menus';
+import { agruparPorFecha, diaLocal } from './historial.js';
+
+const hoyLocal = () => diaLocal(Date.now());
+const formatDate = (dia, ano) => new Date(dia + 'T12:00').toLocaleDateString('es-ES', {
+  weekday: 'long', day: 'numeric', month: 'long', year: ano ? 'numeric' : undefined,
+});
+
+const hora = new Intl.DateTimeFormat('es-ES', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
 const nombres = {
   automatica: 'Automática',
   anterior: 'Cambio anterior',
   manual: 'Manual',
   seguridad: 'Antes de restaurar',
-  semanal: 'Semanal del grupo',
 };
 function fechaDe(fila) {
-  if (fila.tipo === 'semanal') return fila.dia.split('-').reverse().join('/');
   return fila.fecha
     ? new Date(fila.fecha).toLocaleString('es-ES', {
         day: '2-digit',
@@ -32,13 +44,14 @@ function descargar({ datos, nombre }) {
   setTimeout(() => URL.revokeObjectURL(a.href), 20000);
 }
 
-export function Copias({ servicio, contenido, grupo = false }) {
+export function Copias({ servicio, contenido }) {
   const [filas, poner] = useState([]);
   const [aviso, avisar] = useState('');
   const [estado, informar] = useState('');
   const [esperando, esperar] = useState(false);
   const [seleccion, elegir] = useState(null);
-  const [todas, ampliar] = useState(false);
+  const [dia, verDia] = useState(null);
+  const [ultima, marcar] = useState(hoyLocal);
   const archivo = useRef(null);
   const titulo = useRef(null);
   const ocupado = useRef(false);
@@ -63,7 +76,10 @@ export function Copias({ servicio, contenido, grupo = false }) {
     avisar(lista.aviso || '');
   }
   const consultar = () =>
-    hacer(actualizar, 'No se pudo leer el historial. Comprueba el almacenamiento e inténtalo de nuevo.');
+    hacer(
+      actualizar,
+      'No se pudo leer el historial. Comprueba el almacenamiento e inténtalo de nuevo.',
+    );
   useEffect(() => {
     consultar();
   }, []);
@@ -76,6 +92,7 @@ export function Copias({ servicio, contenido, grupo = false }) {
   function crear() {
     hacer(async () => {
       await servicio.crear();
+      ir(hoyLocal());
       informar('Copia guardada en este dispositivo.');
       await actualizar();
     }, 'No se pudo crear la copia. Comprueba el espacio disponible.');
@@ -84,6 +101,7 @@ export function Copias({ servicio, contenido, grupo = false }) {
     hacer(async () => {
       await servicio.restaurar(seleccion);
       elegir(null);
+      ir(hoyLocal());
       informar('Copia restaurada. Para deshacer el cambio, elige «Antes de restaurar».');
       await actualizar();
     }, 'No se pudo restaurar. Revisa los datos y el espacio disponible.');
@@ -105,13 +123,12 @@ export function Copias({ servicio, contenido, grupo = false }) {
         </h3>
         <div className="hist-dato">
           <strong>{fechaDe(seleccion)}</strong>
+          <span>{seleccion.tipo ? nombres[seleccion.tipo] : 'Archivo de Círculo'}</span>
           <span>{seleccion.detalle}</span>
         </div>
         <p>
-          {grupo
-            ? 'Se sustituirán los datos de todo el grupo, incluidas las fichas y los cambios de otras familias.'
-            : 'Se sustituirán los datos actuales de esta aplicación en este dispositivo.'}{' '}
-          Antes guardaremos una copia para poder volver atrás.
+          Se restaurarán las notas, la preparación del Círculo y los ajustes de la copia. Si incluye
+          las preguntas del examen, también se restaurarán. Antes se guardará una copia para poder volver atrás.
         </p>
         {estado && <p role="alert">{estado}</p>}
         <button type="button" className="hist-principal" disabled={esperando} onClick={restaurar}>
@@ -129,78 +146,144 @@ export function Copias({ servicio, contenido, grupo = false }) {
         </button>
       </section>
     );
+  function ir(fecha) {
+    informar('');
+    if (fecha) marcar(fecha);
+    verDia(fecha);
+  }
+  function revisar(fila) {
+    hacer(async () => {
+      const datos = await servicio.preparar(fila);
+      elegir({ ...datos, fecha: fila.fecha, tipo: fila.tipo, dia: fila.dia });
+    }, 'No se pudo abrir esta copia. Actualiza la lista o elige otra fecha.');
+  }
+  const grupos = agruparPorFecha(filas);
+  const hoy = hoyLocal();
+  const previo = new Date(hoy + 'T12:00');
+  previo.setDate(previo.getDate() - 1);
+  const ayer = diaLocal(previo);
+  const copias = grupos.get(dia) || [];
   return (
-    <section className="historial" aria-busy={esperando}>
-      <p>{contenido}</p>
-      <button type="button" className="hist-principal" disabled={esperando} onClick={crear}>
-        Crear copia ahora
-      </button>
-      <div className="hist-archivos">
-        <button
-          type="button"
-          disabled={esperando}
-          onClick={() =>
-            hacer(async () => descargar(await servicio.descargar()), 'No se pudo descargar la copia.')
-          }
-        >
-          Descargar copia
-        </button>
-        <button type="button" disabled={esperando} onClick={() => archivo.current.click()}>
-          Abrir archivo
-        </button>
-        <input
-          hidden
-          ref={archivo}
-          aria-label="Seleccionar copia"
-          type="file"
-          accept=".json,application/json"
-          onChange={recibir}
-        />
-      </div>
-      {estado && <p role="status">{estado}</p>}
-      {aviso && <p role="alert">{aviso}</p>}
-      <div className="hist-titulo">
-        <h3>Historial</h3>
-        <button type="button" disabled={esperando} onClick={consultar}>
-          Actualizar lista
-        </button>
-      </div>
-      {!filas.length && !aviso && <p>{esperando ? 'Buscando copias…' : 'Todavía no hay copias.'}</p>}
-      <div className="hist-lista">
-        {(todas ? filas : filas.slice(0, 4)).map((f) => (
-          <div className="hist-fila" key={f.id}>
-            <div className="hist-dato">
-              <strong>{fechaDe(f)}</strong>
-              <span>
-                {nombres[f.tipo]}
-                {f.detalle ? ' · ' + f.detalle : ''}
-              </span>
-            </div>
-            <button
-              type="button"
-              disabled={esperando}
-              onClick={() =>
-                hacer(async () => {
-                  const datos = await servicio.preparar(f);
-                  elegir({ ...datos, fecha: f.fecha, tipo: f.tipo, dia: f.dia });
-                }, 'No se pudo abrir esta copia. Actualiza la lista o elige otra fecha.')
-              }
-            >
-              Restaurar
+    <Calendario
+      current={ultima}
+      go={ir}
+      label={dia ? 'Copias del ' + formatDate(dia, true) : 'Fechas de las copias'}
+      busy={esperando}
+      message={estado || aviso}
+      refresh={consultar}
+      refreshLabel="Actualizar lista"
+      footer={
+        <>
+          <details className="ayuda-copias">
+            <summary>
+              <Icono nombre="der" /> Cómo se guardan las copias
+            </summary>
+            <p>{contenido}</p>
+            <p>
+              En este dispositivo se conservan 12 copias diarias, 12 manuales, el cambio anterior y
+              3 previas a restaurar.
+            </p>
+            <p>
+              Antes de borrar la app o cambiar de móvil, descarga una copia y guarda el archivo en
+              un lugar privado.
+            </p>
+          </details>
+          <div className="historial acciones-copias">
+            <button type="button" className="hist-principal" disabled={esperando} onClick={crear}>
+              Crear copia ahora
             </button>
+            <div className="hist-archivos">
+              <button
+                type="button"
+                disabled={esperando}
+                onClick={() =>
+                  hacer(
+                    async () => descargar(await servicio.descargar()),
+                    'No se pudo descargar la copia.',
+                  )
+                }
+              >
+                Descargar copia
+              </button>
+              <button type="button" disabled={esperando} onClick={() => archivo.current.click()}>
+                Abrir archivo
+              </button>
+              <input
+                hidden
+                ref={archivo}
+                aria-label="Seleccionar copia"
+                type="file"
+                accept=".json,application/json"
+                onChange={recibir}
+              />
+            </div>
           </div>
-        ))}
-      </div>
-      {filas.length > 4 && (
-        <button type="button" onClick={() => ampliar(!todas)}>
-          {todas ? 'Ver menos' : 'Ver las ' + filas.length + ' copias'}
-        </button>
+        </>
+      }
+    >
+      {estado && (
+        <p className="aviso-copias" role="status">
+          {estado}
+        </p>
       )}
-      <p>
-        {grupo
-          ? 'Se guardan aquí las 12 últimas copias manuales y las 3 previas a restaurar. Al borrar la app puedes perderlas. Descarga una copia para conservarla.'
-          : 'En este dispositivo se conservan 12 copias diarias, 12 manuales, el cambio anterior y 3 previas a restaurar. Guarda un archivo en un lugar privado antes de borrar la app o cambiar de móvil.'}
-      </p>
-    </section>
+      {aviso && (
+        <p className="aviso-copias" role="alert">
+          {aviso}
+        </p>
+      )}
+      {!dia && !filas.length && !aviso && (
+        <p className="lead" role="status">
+          {esperando ? 'Buscando copias…' : 'Todavía no hay copias.'}
+        </p>
+      )}
+      {!dia ? (
+        grupos.size > 0 && <div className="list lista-fechas">{Array.from(grupos, ([fecha, filasDia]) => {
+          const ultimaHora = hora.format(filasDia[0].fecha);
+          const prefijo = fecha === hoy ? 'Hoy · ' : fecha === ayer ? 'Ayer · ' : '';
+          return (
+            <OpcionCalendario
+              key={fecha}
+              title={prefijo + formatDate(fecha, fecha.slice(0, 4) !== hoy.slice(0, 4))}
+              current={fecha === ultima}
+              detail={
+                filasDia.length === 1
+                  ? nombres[filasDia[0].tipo] + ' · ' + ultimaHora
+                  : filasDia.length + ' copias · Última a las ' + ultimaHora
+              }
+              busy={esperando}
+              action={() => ir(fecha)}
+            />
+          );
+        })}</div>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="indice-link volver-fechas"
+            onClick={() => ir(null)}
+            disabled={esperando}
+          >
+            <Icono nombre="izq" /> Todas las fechas
+          </button>
+          <h3 className="fecha-copias" aria-live="polite">
+            {formatDate(dia, true)}
+          </h3>
+          {!copias.length && (
+            <p role="status" className="lead">
+              No hay copias de este día.
+            </p>
+          )}
+          {!!copias.length && <div className="list lista-fechas">{copias.map((f) => (
+            <OpcionCalendario
+              key={f.id}
+              title={hora.format(f.fecha) + ' · ' + nombres[f.tipo]}
+              detail={f.detalle}
+              busy={esperando}
+              action={() => revisar(f)}
+            />
+          ))}</div>}
+        </>
+      )}
+    </Calendario>
   );
 }

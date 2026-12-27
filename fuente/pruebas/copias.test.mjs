@@ -69,4 +69,12 @@ test('La copia del Círculo conserva notas de asistencia, preparación y comenta
     validarCirculo({ ...datos, notas: { '2026-02-20': { 9: 'Parte que no existe' } } }),
   );
   assert.throws(() => validarCirculo({ ...datos, prep: { ...datos.prep, comentarios: { 1: {} } } }));
+  const lecturaEsencial = {
+    ...datos,
+    prep: {
+      ...datos.prep, fs: 27, tamanoPersonal: true, alinear: 'left', interlineado: 1.85, desenfoque: false,
+    },
+  };
+  assert.deepEqual(validarCirculo(lecturaEsencial), lecturaEsencial);
+  assert.throws(() => validarCirculo({ ...lecturaEsencial, prep: { ...lecturaEsencial.prep, fs: 32 } }));
 });

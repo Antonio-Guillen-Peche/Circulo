@@ -121,11 +121,11 @@ async function actualizarRegistro(registro) {
   }
 }
 
-export async function buscarActualizacion() {
+export async function buscarActualizacion(conUbicacion = false) {
   if (document.querySelector('dialog[open]')) return;
   const vista = aviso('Buscando actualizaciones…');
   try {
-    const registro = registroActual;
+    const registro = conUbicacion ? await navigator.serviceWorker?.getRegistration() : registroActual;
     if (!registro || !navigator.onLine) throw new Error('Sin conexión');
     // Consultar primero la copia ya descargada; el aviso solo ofrece versiones completas.
     let pendiente = registro.active && await consultar(registro.active, { tipo: 'consultar-version' });

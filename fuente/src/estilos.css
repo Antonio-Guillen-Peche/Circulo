@@ -205,7 +205,15 @@ h3{font-size:calc(var(--fs) + 3px);margin:28px 0 8px;letter-spacing:-.01em;text-
 .mis h4{margin:0 0 2px;font-size:16px;display:flex;align-items:center;gap:8px}
 .mis h4 svg{width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mis .fecha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--soft);font-size:14px;margin:4px 0 10px}
-input[type=date]{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 10px;font-size:16px;color:var(--ink)}
+/* Reservar una línea de texto centrada incluso cuando WebKit alinea su valor arriba. */
+input[type=date]{
+  --linea-fecha:20px;
+  height:var(--alto-fecha,40px);border-radius:10px;border:1px solid var(--line);background:var(--card2);
+  padding:calc((var(--alto-fecha,40px) - var(--linea-fecha) - 2px) / 2) 10px;
+  appearance:none;-webkit-appearance:none;font-size:16px;line-height:var(--linea-fecha);color:var(--ink);
+}
+input[type=date]::-webkit-date-and-time-value{min-height:var(--linea-fecha);margin:0;text-align:left}
+input[type=date]::-webkit-datetime-edit{padding:0}
 /* El margen queda fuera del área que se desplaza para mostrar seis líneas completas. */
 .campo-notas{display:block;position:relative;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding-block:12px;cursor:text}
 .campo-notas textarea{display:block;width:100%;padding:0 12px;margin:0;font-size:16px;line-height:1.5;background:transparent;border:0;overflow-x:hidden;overflow-y:auto;scrollbar-color:var(--gold) transparent}
@@ -227,14 +235,12 @@ input[type=date]{min-height:40px;border-radius:10px;border:1px solid var(--line)
 .acc button.gold{background:var(--gold);border-color:var(--gold);color:var(--sobre-oro)}
 .acc button.rojo{color:var(--red)}
 .buscar{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;margin:6px 0 4px}
-.nuevo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;margin:0 0 9px}
+.nuevo{--alto-fecha:52px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;align-items:center;margin:0 0 9px}
 .nuevo label{grid-column:1 / -1;font-size:14px;font-weight:750}
-.nuevo :is(input[type=date],.btn){height:52px;min-height:52px;border-radius:14px}
+.nuevo .btn{min-height:var(--alto-fecha)}
 .nuevo input[type=date]{
-  display:block;width:100%;appearance:none;-webkit-appearance:none;
-  background:var(--card);padding-inline:13px;font-weight:650;
+  display:block;width:100%;border-radius:14px;background:var(--card);padding-inline:13px;font-weight:650;
 }
-.nuevo input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 
 /* La cabecera sigue accesible al escribir y el pie deja sitio al teclado. */
 body.escribiendo :is(.pn,.tabs.cristal){transform:translateY(calc(100% + 94px));pointer-events:none;visibility:hidden}

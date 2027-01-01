@@ -567,20 +567,16 @@ function MisNotas({ notas, fecha, empezar, filtro, filtrar }: {
         <input id="fecha-nueva-nota" type="date" value={nueva} max={hoy()} onChange={(e) => setNueva(e.target.value)} />
         <button className="btn gold" type="submit">Empezar</button>
       </form>
-      <div data-buscador="">
       {fechas.length > 0 && (
-        <div data-buscador-campo="" role="search"><campo-buscador>
         <input
+          className="buscar"
           type="search"
-          enterKeyHint="search"
           placeholder="Buscar en mis notas"
           aria-label="Buscar en mis notas"
           value={filtro}
           onChange={(e) => filtrar(e.target.value)}
         />
-        </campo-buscador></div>
       )}
-      <div data-buscador-resultados="">
       <h1 className="lh">Notas por fecha</h1>
       {visibles.length ? (
         <div className="list">
@@ -595,8 +591,6 @@ function MisNotas({ notas, fecha, empezar, filtro, filtrar }: {
           {fechas.length > 0 ? 'No hay notas que coincidan con la búsqueda.' : 'Las notas que escribas durante el Círculo aparecerán aquí.'}
         </p>
       )}
-      </div>
-      </div>
     </section>
   );
 }

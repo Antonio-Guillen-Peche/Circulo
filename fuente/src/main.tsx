@@ -1,7 +1,5 @@
 import './borde-ios.js';
 import './borde-ios.css';
-import './buscador-comun.css';
-import './buscador-comun.js';
 import { montar } from './App';
 import { vigilarActualizaciones } from './actualizaciones.js';
 

@@ -1,3 +1,4 @@
+import './arrastre.js';
 import { buscarActualizacion } from './actualizaciones.js';
 import './estilos.css';
 import './copias.css';

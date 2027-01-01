@@ -2,8 +2,8 @@
 // Servicio sin conexión del Círculo de estudios.
 const base = self.registration.scope;
 const prefix = 'circulo-react:' + base + ':';
-const name = prefix + '497e3fe3941fc638';
-const files = ["assets/index-CAGRA4ZN.js","assets/index-DNygllxf.css","assets/manrope-B6Sd7_ZV.woff2","assets/signos-EX4kCn_V.woff","azul-180.png","azul-192.png","azul-512.png","azul-maskable-512.png","./","manifest.webmanifest"];
+const name = prefix + '2b76f5798644c81d';
+const files = ["assets/index-7_2YUq-d.js","assets/index-qKN9Kglv.css","assets/manrope-B6Sd7_ZV.woff2","assets/signos-EX4kCn_V.woff","azul-180.png","azul-192.png","azul-512.png","azul-maskable-512.png","./","manifest.webmanifest"];
 const urls = files.map((f) => new URL(f, base).href);
 const versiones = gestionarVersiones(prefix, name, urls);
 self.addEventListener('install', (event) =>

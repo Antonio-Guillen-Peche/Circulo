@@ -44,8 +44,12 @@ export function Preguntas({ ruta, preguntas, actualizar }: Props) {
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
         Añadir pregunta
       </a>
-      <input className="buscar" type="search" aria-label="Buscar pregunta" placeholder="Buscar por número o texto"
-        value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+      <div data-buscador="">
+      <div data-buscador-campo="" role="search"><campo-buscador>
+        <input type="search" aria-label="Buscar pregunta" placeholder="Buscar por número o texto"
+          enterKeyHint="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} />
+      </campo-buscador></div>
+      <div data-buscador-resultados="">
       <p className="total" aria-live="polite">
         {filas.length} {filas.length === 1 ? 'pregunta' : 'preguntas'}
       </p>
@@ -62,6 +66,8 @@ export function Preguntas({ ruta, preguntas, actualizar }: Props) {
           ))}
         </div>
       ) : <p className="om">{filtro ? 'No hay coincidencias.' : 'Aún no hay preguntas.'}</p>}
+      </div>
+      </div>
     </section>
   );
 }

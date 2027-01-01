@@ -1,4 +1,6 @@
-import './arrastre.js';
+import './buscador.css';
+import { buscadorAbierto } from './buscador.js';
+import './desplazamiento.js';
 import { buscarActualizacion } from './actualizaciones.js';
 import './estilos.css';
 import './copias.css';
@@ -567,16 +569,19 @@ function MisNotas({ notas, fecha, empezar, filtro, filtrar }: {
         <input id="fecha-nueva-nota" type="date" value={nueva} max={hoy()} onChange={(e) => setNueva(e.target.value)} />
         <button className="btn gold" type="submit">Empezar</button>
       </form>
+      <div data-buscador="">
       {fechas.length > 0 && (
-        <input
+        <div data-buscador-campo=""><input
           className="buscar"
           type="search"
+          enterKeyHint="search"
           placeholder="Buscar en mis notas"
           aria-label="Buscar en mis notas"
           value={filtro}
           onChange={(e) => filtrar(e.target.value)}
-        />
+        /></div>
       )}
+      <div data-buscador-resultados="">
       <h1 className="lh">Notas por fecha</h1>
       {visibles.length ? (
         <div className="list">
@@ -591,6 +596,8 @@ function MisNotas({ notas, fecha, empezar, filtro, filtrar }: {
           {fechas.length > 0 ? 'No hay notas que coincidan con la búsqueda.' : 'Las notas que escribas durante el Círculo aparecerán aquí.'}
         </p>
       )}
+      </div>
+      </div>
     </section>
   );
 }
@@ -1211,7 +1218,7 @@ function App({ conUbicacion }: { conUbicacion: boolean }) {
 // Mientras se escribe, las barras de abajo se ocultan: con el teclado abierto tapaban el recuadro.
 const escritura = 'textarea, input:is([type="text"], [type="search"], [type="number"], :not([type]))';
 function posicionTeclado() {
-  const escribiendo = !!document.activeElement?.matches(escritura);
+  const escribiendo = !buscadorAbierto() && !!document.activeElement?.matches(escritura);
   document.body.classList.toggle('escribiendo', escribiendo);
   const desplazamiento = escribiendo ? window.visualViewport?.offsetTop || 0 : 0;
   document.documentElement.style.setProperty('--em-desfase', desplazamiento + 'px');

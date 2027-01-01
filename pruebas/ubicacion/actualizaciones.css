@@ -70,3 +70,5 @@
     from { opacity: 0; transform: translateY(8px) scale(.98); }
   }
 }
+/* Con el fondo desenfocado no hace falta oscurecerlo. */
+:root[data-em-desenfoque] #actualizar-app:not(.em-hoja)[open]::backdrop { background: transparent; }
